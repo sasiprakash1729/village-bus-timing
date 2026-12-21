@@ -7,6 +7,7 @@ const lastUpdatedEl = document.getElementById("lastUpdated");
 const statusBannerEl = document.getElementById("statusBanner");
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const MINUTES_PER_DAY = 24 * 60;
 
 let routesData = [];
 
@@ -24,6 +25,14 @@ function format12Hour(timeStr) {
   const ampm = h >= 12 ? "PM" : "AM";
   h = h % 12 || 12;
   return `${h}:${String(m).padStart(2, "0")} ${ampm}`;
+}
+
+function formatDuration(totalMinutes) {
+  const hrs = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  if (hrs === 0) return `${mins} min`;
+  if (mins === 0) return `${hrs}h`;
+  return `${hrs}h ${mins}m`;
 }
 
 function showStatus(message) {
@@ -47,7 +56,6 @@ function getReachableDestinations(fromStop) {
 
     if (fromIdx === -1) return;
 
-    // Collect only stops that come AFTER the selected From stop
     for (let i = fromIdx + 1; i < route.stops.length; i++) {
       const stopName = route.stops[i].stop_name.trim();
       const key = normalizeStop(stopName);
@@ -84,7 +92,6 @@ function populateToStops(fromStop, preferredTo = "") {
 }
 
 function populateStops(routes) {
-  // Populate From with stops that actually have at least one onward stop
   const originMap = new Map();
   routes.forEach((route) => {
     for (let i = 0; i < route.stops.length - 1; i++) {
@@ -130,11 +137,67 @@ function swapStops() {
   findBuses();
 }
 
-function runsToday(route, todayKey) {
+function runsOnDay(route, dayKey) {
   if (!Array.isArray(route.days_of_week) || route.days_of_week.length === 0) {
     return true;
   }
-  return route.days_of_week.map((d) => d.toLowerCase()).includes(todayKey);
+  return route.days_of_week.map((d) => d.toLowerCase()).includes(dayKey);
+}
+
+function collectMatchesForDay(from, to, dayKey, minDepMinutes = 0) {
+  const matches = [];
+
+  routesData.forEach((route) => {
+    if (!runsOnDay(route, dayKey)) return;
+
+    const fromIdx = route.stops.findIndex(
+      (s) => normalizeStop(s.stop_name) === normalizeStop(from)
+    );
+    const toIdx = route.stops.findIndex(
+      (s) => normalizeStop(s.stop_name) === normalizeStop(to)
+    );
+
+    if (fromIdx !== -1 && toIdx !== -1 && fromIdx < toIdx) {
+      const depTime = route.stops[fromIdx].time_24h;
+      const arrTime = route.stops[toIdx].time_24h;
+      const depMinutes = toMinutes(depTime);
+      const arrMinutesRaw = toMinutes(arrTime);
+      const isNextDay = arrMinutesRaw < depMinutes;
+
+      if (depMinutes >= minDepMinutes) {
+        matches.push({
+          busNumber: route.bus_number,
+          operator: route.operator || "Local",
+          serviceType: route.service_type || "Ordinary",
+          depTime,
+          arrTime,
+          depMinutes,
+          isNextDay,
+          notes: route.notes || ""
+        });
+      }
+    }
+  });
+
+  matches.sort((a, b) => a.depMinutes - b.depMinutes);
+  return matches;
+}
+
+function buildBusCard(bus, { isNext = false, badgeText = "" } = {}) {
+  const card = document.createElement("article");
+  card.className = `bus-card${isNext ? " upcoming" : ""}`;
+
+  const arrSuffix = bus.isNextDay ? " (+1d)" : "";
+  const badgeHtml = badgeText ? `<span class="badge">${badgeText}</span>` : "";
+  const notesHtml = bus.notes ? `<div class="notes">${bus.notes}</div>` : "";
+
+  card.innerHTML = `
+    <div class="time">${format12Hour(bus.depTime)} → ${format12Hour(bus.arrTime)}${arrSuffix}</div>
+    <div class="meta">Bus ${bus.busNumber} • ${bus.operator} (${bus.serviceType})</div>
+    ${notesHtml}
+    ${badgeHtml}
+  `;
+  return card;
 }
 
 function findBuses(event) {
@@ -157,69 +220,49 @@ function findBuses(event) {
 
   const now = new Date();
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const todayKey = DAY_KEYS[now.getDay()];
+  const todayIdx = now.getDay();
+  const todayKey = DAY_KEYS[todayIdx];
 
-  const upcomingMatches = [];
+  const upcomingMatches = collectMatchesForDay(from, to, todayKey, currentMinutes);
 
-  routesData.forEach((route) => {
-    if (!runsToday(route, todayKey)) return;
-
-    const fromIdx = route.stops.findIndex(
-      (s) => normalizeStop(s.stop_name) === normalizeStop(from)
-    );
-    const toIdx = route.stops.findIndex(
-      (s) => normalizeStop(s.stop_name) === normalizeStop(to)
-    );
-
-    if (fromIdx !== -1 && toIdx !== -1 && fromIdx < toIdx) {
-      const depTime = route.stops[fromIdx].time_24h;
-      const arrTime = route.stops[toIdx].time_24h;
-      const depMinutes = toMinutes(depTime);
-      const arrMinutesRaw = toMinutes(arrTime);
-      const isNextDay = arrMinutesRaw < depMinutes;
-
-      if (depMinutes >= currentMinutes) {
-        upcomingMatches.push({
-          busNumber: route.bus_number,
-          operator: route.operator || "Local",
-          serviceType: route.service_type || "Ordinary",
-          depTime,
-          arrTime,
-          depMinutes,
-          isNextDay,
-          diff: depMinutes - currentMinutes,
-          notes: route.notes || ""
-        });
-      }
-    }
-  });
-
-  if (upcomingMatches.length === 0) {
-    resultsDiv.innerHTML = `<p class="empty">No more buses from ${from} to ${to} for the rest of today (${todayKey.toUpperCase()}).</p>`;
+  if (upcomingMatches.length > 0) {
+    upcomingMatches.forEach((bus, idx) => {
+      const isNext = idx === 0;
+      const diff = bus.depMinutes - currentMinutes;
+      const badgeText = isNext
+        ? diff === 0
+          ? "Departing now"
+          : `Next bus in ${formatDuration(diff)}`
+        : "";
+      resultsDiv.appendChild(buildBusCard(bus, { isNext, badgeText }));
+    });
     return;
   }
 
-  upcomingMatches.sort((a, b) => a.depMinutes - b.depMinutes);
+  const tomorrowKey = DAY_KEYS[(todayIdx + 1) % 7];
+  const tomorrowMatches = collectMatchesForDay(from, to, tomorrowKey, 0);
 
-  upcomingMatches.forEach((bus, idx) => {
-    const isNext = idx === 0;
-    const card = document.createElement("article");
-    card.className = `bus-card${isNext ? " upcoming" : ""}`;
+  resultsDiv.innerHTML = `<p class="empty">No more buses from ${from} to ${to} for the rest of today (${todayKey.toUpperCase()}).</p>`;
 
-    const arrSuffix = bus.isNextDay ? " (+1d)" : "";
-    const badgeHtml = isNext
-      ? `<span class="badge">${bus.diff === 0 ? "Departing now" : `Next bus in ${bus.diff} min`}</span>`
-      : "";
-    const notesHtml = bus.notes ? `<div class="notes">${bus.notes}</div>` : "";
+  if (tomorrowMatches.length === 0) {
+    return;
+  }
 
-    card.innerHTML = `
-      <div class="time">${format12Hour(bus.depTime)} → ${format12Hour(bus.arrTime)}${arrSuffix}</div>
-      <div class="meta">Bus ${bus.busNumber} • ${bus.operator} (${bus.serviceType})</div>
-      ${notesHtml}
-      ${badgeHtml}
-    `;
-    resultsDiv.appendChild(card);
-  });
+  const heading = document.createElement("h2");
+  heading.className = "section-heading";
+  heading.textContent = `First bus tomorrow (${tomorrowKey.toUpperCase()})`;
+  resultsDiv.appendChild(heading);
+
+  const firstTomorrow = tomorrowMatches[0];
+  const minutesUntilTomorrowBus =
+    MINUTES_PER_DAY - currentMinutes + firstTomorrow.depMinutes;
+
+  resultsDiv.appendChild(
+    buildBusCard(firstTomorrow, {
+      isNext: true,
+      badgeText: `Tomorrow • in ${formatDuration(minutesUntilTomorrowBus)}`
+    })
+  );
 }
 
 async function init() {
