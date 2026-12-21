@@ -4,25 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Village Bus Timings</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
   <main class="container">
     <header class="app-header">
-      <h1>Bus Timings</h1>
-      <p id="lastUpdated" class="subtitle">Loading schedule...</p>
+      <div class="header-top">
+        <div>
+          <h1 id="appTitle">Bus Timings</h1>
+          <p id="lastUpdated" class="subtitle">Loading schedule...</p>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language selector">
+          <button type="button" id="langEnBtn" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" id="langTaBtn" class="lang-btn" data-lang="ta">தமிழ்</button>
+        </div>
+      </div>
     </header>
 
     <form id="searchForm" class="search-card">
       <div class="form-group">
-        <label for="fromSelect">From</label>
+        <label id="fromLabel" for="fromSelect">From</label>
         <select id="fromSelect" required></select>
       </div>
 
       <button type="button" id="swapBtn" class="swap-btn">⇄ Swap Stops</button>
 
       <div class="form-group">
-        <label for="toSelect">To</label>
+        <label id="toLabel" for="toSelect">To</label>
         <select id="toSelect" required></select>
       </div>
 
@@ -34,8 +42,8 @@
     <section id="results" class="results" aria-live="polite"></section>
   </main>
 
-  <script src="js/default-data.js"></script>
-  <script src="js/data-loader.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/default-data.js?v=3"></script>
+  <script src="js/data-loader.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
