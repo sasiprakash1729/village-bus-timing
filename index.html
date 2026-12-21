@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Village Bus Timings</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="app-header">
+      <h1>Bus Timings</h1>
+      <p id="lastUpdated" class="subtitle">Loading schedule...</p>
+    </header>
+
+    <form id="searchForm" class="search-card">
+      <div class="form-group">
+        <label for="fromSelect">From</label>
+        <select id="fromSelect" required></select>
+      </div>
+
+      <button type="button" id="swapBtn" class="swap-btn">⇄ Swap Stops</button>
+
+      <div class="form-group">
+        <label for="toSelect">To</label>
+        <select id="toSelect" required></select>
+      </div>
+
+      <button type="submit" id="searchBtn" class="search-btn">Get Timing &amp; Buses</button>
+    </form>
+
+    <p id="statusBanner" class="status-banner hidden" role="status"></p>
+
+    <section id="results" class="results" aria-live="polite"></section>
+  </main>
+
+  <script src="js/default-data.js"></script>
+  <script src="js/data-loader.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
