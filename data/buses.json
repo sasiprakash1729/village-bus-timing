@@ -183,6 +183,39 @@
         { "stop_name": "Vepanthatai", "time_24h": "17:30" },
         { "stop_name": "Veeraganur", "time_24h": "18:15" }
       ]
+    },
+    {
+      "bus_number": "SRINIVASAN",
+      "operator": "Srinivasan",
+      "service_type": "Private",
+      "days_of_week": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
+      "notes": "",
+      "stops": [
+        { "stop_name": "Veeraganur", "time_24h": "09:15" },
+        { "stop_name": "Perambalur", "time_24h": "10:15" }
+      ]
+    },
+    {
+      "bus_number": "ACL",
+      "operator": "ACL",
+      "service_type": "Private",
+      "days_of_week": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
+      "notes": "",
+      "stops": [
+        { "stop_name": "Veeraganur", "time_24h": "09:40" },
+        { "stop_name": "Perambalur", "time_24h": "10:40" }
+      ]
+    },
+    {
+      "bus_number": "JRT",
+      "operator": "JRT",
+      "service_type": "Private",
+      "days_of_week": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
+      "notes": "",
+      "stops": [
+        { "stop_name": "Veeraganur", "time_24h": "09:50" },
+        { "stop_name": "Perambalur", "time_24h": "10:50" }
+      ]
     }
   ]
 }

@@ -183,6 +183,6 @@ const DEFAULT_BUS_DATA = {
         { stop_name: "Vepanthatai", time_24h: "17:30" },
         { stop_name: "Veeraganur", time_24h: "18:15" }
       ]
-    }
+    }    
   ]
 };
