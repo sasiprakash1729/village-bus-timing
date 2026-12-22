@@ -185,37 +185,40 @@
       ]
     },
     {
+      "route_id": "veeraganur-perambalur-0915-srinivasan",
       "bus_number": "SRINIVASAN",
       "operator": "Srinivasan",
       "service_type": "Private",
-      "days_of_week": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
-      "notes": "",
+      "days_of_week": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "stops": [
         { "stop_name": "Veeraganur", "time_24h": "09:15" },
         { "stop_name": "Perambalur", "time_24h": "10:15" }
-      ]
+      ],
+      "notes": ""
     },
     {
+      "route_id": "veeraganur-perambalur-0940-acl",
       "bus_number": "ACL",
       "operator": "ACL",
       "service_type": "Private",
-      "days_of_week": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
-      "notes": "",
+      "days_of_week": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "stops": [
         { "stop_name": "Veeraganur", "time_24h": "09:40" },
         { "stop_name": "Perambalur", "time_24h": "10:40" }
-      ]
+      ],
+      "notes": ""
     },
     {
+      "route_id": "veeraganur-perambalur-0950-jrt",
       "bus_number": "JRT",
       "operator": "JRT",
       "service_type": "Private",
-      "days_of_week": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"],
-      "notes": "",
+      "days_of_week": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "stops": [
         { "stop_name": "Veeraganur", "time_24h": "09:50" },
         { "stop_name": "Perambalur", "time_24h": "10:50" }
-      ]
+      ],
+      "notes": ""
     }
   ]
 }
